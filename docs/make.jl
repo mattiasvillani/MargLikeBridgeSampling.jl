@@ -1,5 +1,7 @@
 using Documenter, Literate, MargLikeBridgeSampling
 
+ENV["GKSwstype"] = "100"  # Plots without a display
+
 # Each script in examples/ becomes a page, with the code run by Documenter
 const EXAMPLES = ["nig_regression", "logistic_regression"]
 for example in EXAMPLES
