@@ -1,7 +1,7 @@
 using Documenter, Literate, MargLikeBridgeSampling
 
 # Each script in examples/ becomes a page, with the code run by Documenter
-const EXAMPLES = String[]
+const EXAMPLES = ["nig_regression", "logistic_regression"]
 for example in EXAMPLES
     Literate.markdown(joinpath(@__DIR__, "..", "examples", "$example.jl"),
         joinpath(@__DIR__, "src", "examples"); credit = false)
@@ -22,6 +22,7 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "Method" => "method.md",
         (isempty(EXAMPLES) ? [] : ["Examples" => ["examples/$example.md" for example in EXAMPLES]])...,
         "API" => "api.md",
     ],

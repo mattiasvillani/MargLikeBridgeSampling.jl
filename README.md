@@ -22,6 +22,29 @@ and is a companion to
 
 The package is under development and the interface may change.
 
+## Example
+
+A normal model with known variance, `yᵢ ~ N(μ, 1)` and `μ ~ N(0, 1)`, where the posterior
+and the marginal likelihood are known. The draws can come from any sampler; here they are
+exact posterior draws.
+
+```julia
+using MargLikeBridgeSampling, Distributions, Random
+
+y = [0.3, -1.2, 0.8, 2.0]
+logposterior(θ) = sum(logpdf.(Normal(θ[1], 1), y)) + logpdf(Normal(0, 1), θ[1])
+
+rng = Xoshiro(1)
+draws = rand(rng, Normal(sum(y) / 5, sqrt(1 / 5)), 10_000, 1)  # one draw per row
+bridgesampling(rng, draws, logposterior)
+# BridgeEstimate(log marginal likelihood = -7.205, NSE = 0.00016)
+```
+
+The exact value is `log p(y) = −7.2045`. The documentation has a page on the method and two
+worked examples: a linear regression with a Gibbs sampler and a logistic regression with HMC
+draws from AdvancedHMC, both checked against the exact or numerically integrated marginal
+likelihood.
+
 ## Installation
 
 The package is not yet registered. Type `]` in the Julia REPL, followed by
