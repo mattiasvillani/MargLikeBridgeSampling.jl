@@ -22,6 +22,7 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "Method" => "method.md",
         (isempty(EXAMPLES) ? [] : ["Examples" => ["examples/$example.md" for example in EXAMPLES]])...,
         "API" => "api.md",
     ],
