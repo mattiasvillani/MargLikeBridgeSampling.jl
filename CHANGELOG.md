@@ -7,3 +7,12 @@
 - `bridgesampling` and `BridgeEstimate`: iterative optimal bridge sampling (Meng and Wong, 1996)
   on the log scale, from a matrix of posterior draws and a log posterior function
 - `NormalProposal` and `fitproposal`: a multivariate normal proposal fitted to the draws
+- Split chain (default): the proposal is fitted to the first half of the draws and the bridge is
+  evaluated at the second half
+- The numerical standard error (`nse` in `BridgeEstimate`): the relative mean squared error of
+  Frühwirth-Schnatter (2004), with the spectral density at frequency zero from an autoregression
+  (as `coda::spectrum0.ar`), or Newey–West with `lags`
+- Effective sample size weights in the bridge function (`ess = true`, default), as in the R
+  package bridgesampling
+- `notes/m3-compare-references/`: comparison with the R package bridgesampling and
+  sqwayer/BridgeSampling.jl
