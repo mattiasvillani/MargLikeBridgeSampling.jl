@@ -182,8 +182,9 @@ MargLikeBridgeSampling/
 ```
 
 Docs and examples follow MargLikeGibbsOutput: a `docs/Project.toml` with `[sources]` pointing to
-the package, and each Literate script in `examples/` becomes a page. The docs deploy job is
-commented out in CI until the repo is public; the docs are built locally with
+the package, and each Literate script in `examples/` becomes a page. The repo was made public on 2026-12-07. CI then got the docs job, which deploys to the
+`gh-pages` branch with the `GITHUB_TOKEN` of Actions, as in MargLikeGibbsOutput. No
+`DOCUMENTER_KEY` is needed until the package is registered and TagBot tags releases. Locally:
 `julia --project=docs docs/make.jl`.
 
 ---
@@ -215,7 +216,7 @@ After milestone 4, PML milestone 7 (the `Bridge` adapter) uses this package thro
 `[sources]`, as for MargLikeGibbsOutput.
 
 Later: `StudentTProposal(ν)`; warp-III; an extension on DynamicPPL that gets the linked draws and
-log density from a Turing `Chains` and model; making the repo public and registering it.
+log density from a Turing `Chains` and model; registering the package.
 
 ---
 
