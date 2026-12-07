@@ -204,6 +204,12 @@ follow-up commits only. Docs and the changelog are updated in each milestone's l
 4. **Docs**: a method page, Literate examples (NIG regression with a Gibbs sampler; a
    non-conjugate model, e.g. logistic regression with HMC draws from AdvancedHMC or Turing,
    checked against a long-run estimate), README example.
+   Done as: a linear regression with a conjugate normal–inverse-χ² prior on the prostate
+   cancer data (from MargLikeGibbsOutput's ridge example), with a Gibbs sampler, checked
+   against the exact marginal likelihood, and a Bayes factor between two regressions; a
+   logistic regression on the Challenger O-ring data with NUTS draws from AdvancedHMC. With two
+   parameters, its reference value comes from numerical integration on a grid, which is more
+   accurate than a long-run estimate. Both examples check the NSE over independent runs.
 
 After milestone 4, PML milestone 7 (the `Bridge` adapter) uses this package through
 `[sources]`, as for MargLikeGibbsOutput.

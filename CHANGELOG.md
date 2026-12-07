@@ -16,3 +16,8 @@
   package bridgesampling
 - `notes/m3-compare-references/`: comparison with the R package bridgesampling and
   sqwayer/BridgeSampling.jl
+- `notes/r-bridgesampling-error-measures/`: a note on the bug in `error_measures()` of the R
+  package bridgesampling, with an R-only reproduction
+- Documentation: a method page; examples of a linear regression with a Gibbs sampler and of a
+  logistic regression with HMC draws from AdvancedHMC; a usage example in the README and on the
+  home page
