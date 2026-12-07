@@ -1,13 +1,26 @@
 name = "MargLikeBridgeSampling"
 uuid = "c50bb040-c769-4b54-9614-3999bb4419dd"
-authors = ["Mattias Villani"]
 version = "0.1.0"
+authors = ["Mattias Villani"]
+
+[deps]
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+LogExpFunctions = "2ab3a3ac-af41-5b50-aa03-7779005ae688"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [compat]
+Distributions = "0.25"
+LinearAlgebra = "1"
+LogExpFunctions = "0.3, 1"
+Random = "1"
+Statistics = "1"
 julia = "1.10"
 
 [extras]
+SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test"]
+test = ["SpecialFunctions", "Test"]
