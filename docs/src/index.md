@@ -34,8 +34,8 @@ julia> draws = rand(rng, Normal(sum(y) / 5, sqrt(1 / 5)), 10_000, 1);  # one dra
 julia> bridgesampling(rng, draws, logposterior)
 BridgeEstimate(log marginal likelihood = -7.205, NSE = 0.00016)
 
-julia> logpdf(MvNormal(zeros(4), I + ones(4, 4)), y)  # exact
--7.2044730890357425
+julia> round(logpdf(MvNormal(zeros(4), I + ones(4, 4)), y); digits = 4)  # exact
+-7.2045
 ```
 
 The draws must be on the unconstrained scale, and the log posterior must include all
