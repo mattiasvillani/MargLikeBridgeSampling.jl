@@ -46,7 +46,9 @@ at an exact draw. RWM is either well tuned (scale 2.38/√d, ESS ≈ 7–25% of 
    `var(f₂)` once more. The normalized spectral density that the formula needs is
    `2πS_f₂(0)/var(f₂)`. Since `var(f₂) < 1` for a reasonable proposal, the posterior term is
    too small, even for iid draws (0.59–0.74). This is the "approximate percentage error" that
-   `error_measures()` and `summary()` print. It is not a difference to fix on our side.
+   `error_measures()` and `summary()` print. It is not a difference to fix on our side. See
+   [`../r-bridgesampling-error-measures`](../r-bridgesampling-error-measures) for a note on the
+   bug with an R-only reproduction.
 
 5. **BridgeSampling.jl's interleaved split is biased for autocorrelated draws.** It fits the
    proposal to the even draws and evaluates the bridge at the odd draws. With autocorrelated
