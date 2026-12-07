@@ -7,4 +7,5 @@ include("testhelpers.jl")
 @testset "MargLikeBridgeSampling.jl" begin
     include("test_proposals.jl")
     include("test_bridge.jl")
+    include("test_nse.jl")
 end
