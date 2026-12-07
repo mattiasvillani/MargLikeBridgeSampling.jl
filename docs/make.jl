@@ -1,0 +1,31 @@
+using Documenter, Literate, MargLikeBridgeSampling
+
+# Each script in examples/ becomes a page, with the code run by Documenter
+const EXAMPLES = String[]
+for example in EXAMPLES
+    Literate.markdown(joinpath(@__DIR__, "..", "examples", "$example.jl"),
+        joinpath(@__DIR__, "src", "examples"); credit = false)
+end
+
+DocMeta.setdocmeta!(MargLikeBridgeSampling, :DocTestSetup,
+    :(using MargLikeBridgeSampling); recursive = true)
+
+makedocs(;
+    sitename = "MargLikeBridgeSampling.jl",
+    repo = Remotes.GitHub("mattiasvillani", "MargLikeBridgeSampling.jl"),
+    modules = [MargLikeBridgeSampling],
+    authors = "Mattias Villani",
+    format = Documenter.HTML(;
+        prettyurls = get(ENV, "CI", "false") == "true",
+        canonical = "https://mattiasvillani.github.io/MargLikeBridgeSampling.jl",
+        edit_link = "main",
+    ),
+    pages = [
+        "Home" => "index.md",
+        (isempty(EXAMPLES) ? [] : ["Examples" => ["examples/$example.md" for example in EXAMPLES]])...,
+        "API" => "api.md",
+    ],
+)
+
+# Only deploys when run on CI, so this is a no-op when the docs are built locally
+deploydocs(; repo = "github.com/mattiasvillani/MargLikeBridgeSampling.jl.git", devbranch = "main")

@@ -1,0 +1,8 @@
+# API
+
+```@index
+```
+
+```@docs
+MargLikeBridgeSampling
+```

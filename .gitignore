@@ -1,0 +1,8 @@
+*.jl.*.cov
+*.jl.cov
+*.jl.mem
+lcov.info
+Manifest.toml
+/docs/build/
+/docs/src/examples/
+/notes/**/output/
