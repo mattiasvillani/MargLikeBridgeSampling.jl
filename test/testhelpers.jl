@@ -50,3 +50,29 @@ function nig_model(y, X; β₀ = zeros(size(X, 2)), Λ₀ = Matrix(0.5I, size(X,
     end
     return (; logposterior, logmarglik, posteriordraws)
 end
+
+# Autocorrelated draws from a random walk Metropolis sampler with a normal proposal with
+# covariance `scale² Σ`, started at a draw from the posterior so that the chain is stationary.
+function rwmetropolis(rng, logposterior, θ₀, Σ, ndraws; scale = 2.38 / sqrt(length(θ₀)))
+    L = cholesky(Symmetric(Σ)).L
+    draws = Matrix{Float64}(undef, ndraws, length(θ₀))
+    θ, logp = copy(θ₀), logposterior(θ₀)
+    for i in 1:ndraws
+        θproposal = θ + scale * (L * randn(rng, length(θ)))
+        logpproposal = logposterior(θproposal)
+        if log(rand(rng)) < logpproposal - logp
+            θ, logp = θproposal, logpproposal
+        end
+        draws[i, :] = θ
+    end
+    return draws
+end
+
+# Draws from the model's exact posterior (iid) or from random walk Metropolis (autocorrelated).
+function mcmcdraws(rng, model, ndraws; scale = nothing)
+    long = model.posteriordraws(rng, 10_000)
+    Σ = cov(long)
+    θ₀ = model.posteriordraws(rng, 1)[1, :]
+    return isnothing(scale) ? rwmetropolis(rng, model.logposterior, θ₀, Σ, ndraws) :
+           rwmetropolis(rng, model.logposterior, θ₀, Σ, ndraws; scale)
+end

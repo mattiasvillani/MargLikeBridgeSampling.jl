@@ -14,15 +14,17 @@ posterior includes the log Jacobian of the transformation.
 module MargLikeBridgeSampling
 
 using Distributions: MvNormal, logpdf
-using LinearAlgebra: Symmetric
+using LinearAlgebra: Symmetric, dot
 using LogExpFunctions: logaddexp, logsumexp
 using Random: AbstractRNG, default_rng
-using Statistics: cov, mean, median
+using Statistics: cov, mean, median, var
 
 include("proposals.jl")
 export Proposal, NormalProposal, fitproposal
 
 include("bridge.jl")
 export bridgesampling, BridgeEstimate
+
+include("nse.jl")
 
 end

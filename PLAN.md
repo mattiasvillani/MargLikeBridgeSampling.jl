@@ -36,9 +36,10 @@ Let `q(θ) = p(y | θ) p(θ)` be the unnormalized posterior and `g(θ)` a normal
 `N₁` posterior draws `θ̃ᵢ` and `N₂` proposal draws `θ̂ⱼ ~ g`, write
 
     l₁ᵢ = log q(θ̃ᵢ) − log g(θ̃ᵢ),   l₂ⱼ = log q(θ̂ⱼ) − log g(θ̂ⱼ),
-    s₁ = N₁/(N₁ + N₂),            s₂ = N₂/(N₁ + N₂).
+    s₁ = N₁ₑ/(N₁ₑ + N₂),          s₂ = 1 − s₁,
 
-The iterative scheme (Gronau et al., 2017, eq. 7) updates `r ≈ p(y)` by
+where `N₁ₑ` is the effective sample size of the posterior draws (see "Weights" below). The
+iterative scheme (Gronau et al., 2017, eq. 7) updates `r ≈ p(y)` by
 
     r⁽ᵗ⁺¹⁾ = [ (1/N₂) ∑ⱼ exp(l₂ⱼ) / (s₁ exp(l₂ⱼ) + s₂ r⁽ᵗ⁾) ] / [ (1/N₁) ∑ᵢ 1 / (s₁ exp(l₁ᵢ) + s₂ r⁽ᵗ⁾) ].
 
@@ -48,27 +49,42 @@ stops when the relative change in `r` is below `tol` (the R package's default cr
 iterations, with a warning.
 
 **Split chain.** The proposal is fitted to the first half of the draws, and the bridge is
-evaluated on the second half (`N₁ = ⌊ndraws/2⌋`), as in the R package and paper §5. Fitting and
-evaluating on the same draws biases the estimate. `split = false` uses all draws for both, for
-comparison.
+evaluated on the second half (`N₁ = ndraws − ⌊ndraws/2⌋`), as in the R package and paper §5.
+Fitting and evaluating on the same draws biases the estimate. `split = false` uses all draws for
+both, for comparison. (The R package fits to the first `round(ndraws/2)` draws, which differs
+by one draw when `ndraws/2` is odd and rounds to even.)
+
+**Weights** (decided in milestone 3). By default (`ess = true`), `N₁ₑ` is the effective sample
+size of the bridge draws, the median over the parameters of `n Var(θₖ)/2πS_θₖ(0)` with the AR
+spectral density below, as the R package does by default (`use_neff = TRUE`, with
+`coda::effectiveSize`). With `ess = false`, `N₁ₑ = N₁`, the optimal weights of Meng and Wong
+(1996) for independent draws. For autocorrelated draws, the ESS weights give more weight to the
+independent proposal draws: in the comparison (§5) they reduce the sd of `log p̂(y)` by a factor
+of up to about three for slowly mixing random walk Metropolis chains, with no loss for iid draws.
 
 **Proposal.** `NormalProposal()`: a multivariate normal with the mean and covariance of the
 fitting draws. The proposal is a type, so that `StudentTProposal(ν)` and warp-III (Meng and
 Schilling, 2002) can be added later. `N₂ = N₁` by default (`nproposal`).
 
 **NSE.** The relative mean squared error of Frühwirth-Schnatter (2004), as in Gronau et al.
-(2017, eq. 17):
+(2017, eq. 17), with their naming of `f₁` and `f₂`:
 
-    RE² = (1/N₂) Var_g(f₂)/E_g(f₂)² + (ρ_f₁(0)/N₁) Var_post(f₁)/E_post(f₁)²,
+    RE² = (1/N₂) Var_g(f₁)/E_g(f₁)² + (ρ_f₂(0)/N₁) Var_post(f₂)/E_post(f₂)²,
 
-    f₁(θ) = g(θ) / (s₁ p̂(θ | y) + s₂ g(θ))  at the posterior draws,
-    f₂(θ) = p̂(θ | y) / (s₁ p̂(θ | y) + s₂ g(θ))  at the proposal draws,
+    f₁(θ) = p̂(θ | y) / (s₁ p̂(θ | y) + s₂ g(θ))  at the proposal draws,
+    f₂(θ) = g(θ) / (s₁ p̂(θ | y) + s₂ g(θ))  at the posterior draws,
 
-with `p̂(θ | y) = q(θ)/p̂(y)` and `ρ_f₁(0)` the normalized spectral density of `f₁` at frequency
-zero (the integrated autocorrelation time, `1` for independent draws). By the delta method,
-`nse(log p̂(y)) ≈ RE`. The spectral density is a Newey–West estimate, as in
-MargLikeGibbsOutput (`longrunvariance(x, lags) / var(x)`). The R package uses
-`coda::spectrum0.ar` instead, and the difference is measured in milestone 3.
+with `p̂(θ | y) = q(θ)/p̂(y)` and `ρ_f₂(0)` the normalized spectral density of `f₂` at frequency
+zero (the integrated autocorrelation time, `1` for independent draws), so that
+`ρ_f₂(0) Var(f₂) = 2πS_f₂(0)`. The delta method behind it holds for any weights `s₁, s₂`, so the
+same `s₁` as in the iteration is used. `nse(log p̂(y)) ≈ RE`.
+
+`2πS_f₂(0)` is estimated from an autoregression fitted by Yule–Walker with the order chosen by
+AIC (decided in milestone 3), the same estimator as `coda::spectrum0.ar` (agrees to 12 digits).
+The planned Newey–West estimate with 10 lags understates the NSE for autocorrelated draws (ratio
+of the mean reported NSE to the actual sd 0.77 for a well tuned random walk Metropolis sampler
+and 0.35–0.45 for a slowly mixing one; 50 lags give 0.57–0.94). It is kept as an option,
+`lags = <integer>`.
 
 ---
 
@@ -77,7 +93,7 @@ MargLikeGibbsOutput (`longrunvariance(x, lags) / var(x)`). The R package uses
 ```julia
 bridgesampling([rng], draws::AbstractMatrix, logposterior;
                proposal = NormalProposal(), split = true, nproposal = nothing,
-               tol = 1e-10, maxiter = 1_000, lags = 10) -> BridgeEstimate
+               ess = true, tol = 1e-10, maxiter = 1_000, lags = nothing) -> BridgeEstimate
 ```
 
 - `draws`: `ndraws × d`, one draw per row, as in PML §7 (and as MCMCChains stores them).
@@ -105,9 +121,9 @@ Conjugate models with exact marginal likelihoods (in `test/testhelpers.jl`):
 - normal–inverse-gamma linear regression, `θ = (β, log σ²)`.
 
 For each: the estimate is within a few NSEs of the exact value, with iid draws from the exact
-posterior and with autocorrelated draws (a Gibbs sampler for the NIG models, or an AR(1)
-Gaussian copula of exact draws). The reported NSE agrees with the sd over a few hundred independent
-replications, for iid and autocorrelated draws, so that the spectral correction is tested.
+posterior. The reported NSE agrees with the sd over independent replications, for iid draws and
+for autocorrelated random walk Metropolis draws (a well tuned and a slowly mixing chain, started
+at an exact posterior draw), so that the spectral correction is tested.
 Argument checks, the non-convergence warning and `show`.
 
 ---
@@ -131,6 +147,21 @@ since BridgeSampling.jl is unregistered and depends on Turing. The R package is 
 
 The results are written up in `notes/m3-compare-references/README.md`. Any remaining
 difference from the R package is explained or fixed before milestone 3 is merged.
+
+**Findings (milestone 3, 200 replications, five models, iid and random walk Metropolis draws).**
+
+- From the same `l₁, l₂`, log p̂(y) agrees with both references to about 1e-11. Our ESS and AR
+  spectral density agree with coda to 12 digits or more.
+- R's default ESS weights reduce the sd by up to about three for slowly mixing chains, so they
+  became our default (§2).
+- Our NSE/sd ratio is 0.83–1.02, and our NSE equals R's `mcse_logml` on the same inputs.
+- R's `error_measures` understates the error (ratio 0.46–0.74): it multiplies the unnormalized
+  spectral density by `var(f₂)` once more.
+- BridgeSampling.jl's interleaved split is biased for autocorrelated draws (up to −0.03, 2.4
+  sds), and its error estimate is inflated for them (ratio up to 1.5), as PML §9 suspected.
+- BridgeSampling.jl cannot be installed (unsatisfiable compat), so its functions are included
+  from its source at a pinned commit. The draws come from random walk Metropolis rather than
+  thinned and unthinned MCMC.
 
 ---
 
